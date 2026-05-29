@@ -23,13 +23,17 @@ async def test_io_tab_high_low_buttons_send_commands(user: User, robot_state) ->
     await asyncio.sleep(0)
 
     # Click HIGH for OUTPUT 1 and wait for status propagation
+    import waldoctl as _wctl
+
     user.find("HIGH").click()
     for _ in range(20):
         await asyncio.sleep(0.05)
-        if robot_state.io_outputs and int(robot_state.io_outputs[0]) == 1:
+        _outs = _wctl.commander.status.io.outputs
+        if _outs and int(_outs[0]) == 1:
             break
-    assert robot_state.io_outputs and int(robot_state.io_outputs[0]) == 1, (
-        f"Expected OUTPUT 1 = HIGH (1) after click, got {robot_state.io_outputs}"
+    _outs = _wctl.commander.status.io.outputs
+    assert _outs and int(_outs[0]) == 1, (
+        f"Expected OUTPUT 1 = HIGH (1) after click, got {_outs}"
     )
 
 
@@ -43,7 +47,7 @@ async def test_gripper_panel_layout_elements(user: User, robot_state) -> None:
 
     # Set tool to SSG-48 and wait for status loop to propagate
     await ui_state.control_panel.client.select_tool("SSG-48")
-    await wait_for_tool_key(robot_state, "SSG-48")
+    await wait_for_tool_key("SSG-48")
 
     # Open the Gripper tab
     user.find(marker="tab-gripper").click()
@@ -63,7 +67,7 @@ async def test_control_panel_tool_quick_actions(user: User, robot_state) -> None
 
     # Set tool to SSG-48 and wait for status loop to propagate
     await ui_state.control_panel.client.select_tool("SSG-48")
-    await wait_for_tool_key(robot_state, "SSG-48")
+    await wait_for_tool_key("SSG-48")
 
     # Tool action L button should be visible
     await user.should_see(marker="btn-tool-action-l")
